@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Click & Win Challenge</title>
+  <style>
+    body {
+      background: radial-gradient(circle, #000428, #004e92);
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      padding: 30px;
+    }
+    .container {
+      max-width: 400px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 0 20px #00ffff;
+    }
+    h1 {
+      font-size: 24px;
+      color: #00ffff;
+      margin-bottom: 20px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    #bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #00ffff, #00ff88);
+      border-radius: 10px;
+      transition: 0.3s;
+    }
+    .click-btn {
+      background: linear-gradient(90deg, #ff00cc, #3333ff);
+      border: none;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 12px;
+      margin: 10px;
+      width: 80%;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.3s;
+    }
+    .click-btn:hover {
+      transform: scale(1.05);
+    }
+    .clicked {
+      opacity: 0.5;
+      pointer-events: none;
+      background: gray;
+    }
+    #thanks {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #00ffcc;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚡ Daily Click & Win Challenge ⚡</h1>
+    <p class="progress-text">Progress: <span id="progress">0</span>/5</p>
+    <div class="progress-bar">
+      <div id="bar"></div>
+    </div>
+
+    <button class="click-btn" onclick="openLink(1)" id="btn1">🎯 Click 1</button>
+    <button class="click-btn" onclick="openLink(2)" id="btn2">🎯 Click 2</button>
+    <button class="click-btn" onclick="openLink(3)" id="btn3">🎯 Click 3</button>
+    <button class="click-btn" onclick="openLink(4)" id="btn4">🎯 Click 4</button>
+    <button class="click-btn" onclick="openLink(5)" id="btn5">🎯 Click 5</button>
+
+    <p id="thanks"></p>
+  </div>
+
+  <script>
+    const today = new Date().toDateString(); // store today's date
+    const storageKey = "dailyClicks";
+    const dateKey = "lastDate";
+    const total = 5;
+    const links = [
+      "https://aiskillshouse.com/student/qr-mediator.html?uid=7885&promptId=18",
+      "https://aiskillshouse.com/student/qr-mediator.html?uid=7885&promptId=19",
+      "https://aiskillshouse.com/student/qr-mediator.html?uid=7885&promptId=20",
+      "https://aiskillshouse.com/student/qr-mediator.html?uid=7885&promptId=21",
+      "https://aiskillshouse.com/student/qr-mediator.html?uid=7885&promptId=22"
+    ];
+
+    const progressText = document.getElementById("progress");
+    const progressBar = document.getElementById("bar");
+    const thanks = document.getElementById("thanks");
+
+    let clickedLinks = JSON.parse(localStorage.getItem(storageKey)) || [];
+    let lastDate = localStorage.getItem(dateKey);
+
+    // Reset progress if a new day has started
+    if (lastDate !== today) {
+      clickedLinks = [];
+      localStorage.setItem(storageKey, JSON.stringify([]));
+      localStorage.setItem(dateKey, today);
+    }
+
+    updateProgress();
+
+    function openLink(num) {
+      if (clickedLinks.includes(num - 1)) return; // already clicked
+      window.open(links[num - 1], "_blank");
+      clickedLinks.push(num - 1);
+      localStorage.setItem(storageKey, JSON.stringify(clickedLinks));
+      localStorage.setItem(dateKey, today);
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const count = clickedLinks.length;
+      progressText.textContent = count;
+      progressBar.style.width = (count / total) * 100 + "%";
+      clickedLinks.forEach(i => {
+        const btnId = `btn${i + 1}`;
+        const btnEl = document.getElementById(btnId);
+        if (btnEl) btnEl.classList.add("clicked");
+      });
+      if (count === total) {
+        thanks.textContent = "🎉 You completed today's challenge! Come back tomorrow! 🎁";
+      } else {
+        thanks.textContent = "";
+      }
+    }
+  </script>
+</body>
+</html>
